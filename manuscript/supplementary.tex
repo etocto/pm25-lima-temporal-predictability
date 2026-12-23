@@ -1,0 +1,567 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=20mm,landscape]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs,graphicx,amsmath,caption}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4pt}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\title{Supplementary Material\\[4pt]
+\large Temporal Predictability of PM$_{2.5}$ Concentrations at Multiple
+Forecast Horizons: An Application to Metropolitan Lima}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\noindent This document reports the material referred to in the main text:
+the descriptive characterisation of the four series, the exact
+expanding-origin fold structure, the performance of every model at every
+station and horizon, the hyperparameter configurations selected by the
+nested temporal search, the mean absolute scaled error against the seasonal
+naive forecast, the station-wise outcome of the Diebold--Mariano tests, and
+the comparison of aggregation conventions. Every table in this document is
+generated directly from the stored prediction vectors by the script
+\texttt{src/fase3\_suplementario.py} in the code repository, so no value is
+transcribed by hand.
+
+\clearpage
+
+\section*{Characterisation of the monitoring series}
+
+\begin{table*}[htbp]
+\centering
+\caption{Descriptive statistics of hourly PM$_{2.5}$ by monitoring station, 2022--2025. Concentrations in $\mu$g\,m$^{-3}$. A gap is a maximal run of consecutive missing hours.}\label{tab:sup-descriptives}
+\small
+\begin{tabular}{@{}lccccccccccccccc@{}}
+\toprule
+Station & $N$ valid & Missing (\%) & Mean & SD & Skew & Min & P25 & Median & P75 & P95 & P99 & Max & Gaps & Median gap (h) & Longest gap (h) \\
+\midrule
+SBJ & 31,206 & 11.0 & 25.38 & 15.73 & 2.68 & 3.75 & 15.54 & 20.68 & 29.79 & 56.58 & 85.59 & 221.9 & 58 & 13 & 1485 \\
+SJL & 27,109 & 22.7 & 32.13 & 17.05 & 1.49 & 3.84 & 20.03 & 28.50 & 40.14 & 64.65 & 89.69 & 170.0 & 49 & 10 & 2859 \\
+SMP & 29,500 & 15.9 & 22.04 & 12.22 & 2.07 & 2.89 & 13.54 & 19.31 & 27.38 & 44.83 & 63.40 & 167.1 & 45 & 7 & 2726 \\
+STA & 33,286 & 5.1 & 29.73 & 19.36 & 1.99 & 3.20 & 16.92 & 24.57 & 36.47 & 68.57 & 99.42 & 191.5 & 78 & 10 & 200 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\begin{table}[htbp]
+\centering
+\caption{Percentage of missing hourly observations by station and year. The 2025 column covers the record up to its last valid time stamp.}\label{tab:sup-completeness}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Station & 2022 & 2023 & 2024 & 2025 \\
+\midrule
+SBJ & 7.4 & 25.2 & 6.9 & 4.6 \\
+SJL & 1.6 & 49.7 & 30.7 & 8.8 \\
+SMP & 2.4 & 32.2 & 21.5 & 7.4 \\
+STA & 6.0 & 5.0 & 1.9 & 7.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\clearpage
+
+\section*{Validation design}
+
+\begin{table*}[htbp]
+\centering
+\caption{Expanding-origin fold structure by station. Time stamps are forecast origins and are given to the hour. The structure is identical across the four horizons because the usable grid of origins is the intersection over horizons. The last column is the number of forecasts actually stored, recomputed from the saved prediction vectors as a check on the reconstruction.}\label{tab:sup-folds}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Station & Fold & Training block & $N_{\mathrm{train}}$ & Evaluation block & $N_{\mathrm{eval}}$ & Saved \\
+\midrule
+SBJ & 1 & 2022-01-14 19h--2022-10-13 19h & 3,652 & 2022-10-13 20h--2023-08-23 10h & 3,653 & 3,653 \\
+SBJ & 2 & 2022-01-14 19h--2023-08-23 10h & 7,305 & 2023-08-23 11h--2024-03-31 07h & 3,653 & 3,653 \\
+SBJ & 3 & 2022-01-14 19h--2024-03-31 07h & 10,958 & 2024-03-31 08h--2024-10-21 20h & 3,653 & 3,653 \\
+SBJ & 4 & 2022-01-14 19h--2024-10-21 20h & 14,611 & 2024-10-21 21h--2025-05-10 03h & 3,653 & 3,653 \\
+SBJ & 5 & 2022-01-14 19h--2025-05-10 03h & 18,264 & 2025-05-10 04h--2025-12-24 19h & 3,653 & 3,653 \\
+\midrule
+SJL & 1 & 2022-01-21 02h--2022-07-13 07h & 3,261 & 2022-07-13 08h--2022-12-23 05h & 3,262 & 3,262 \\
+SJL & 2 & 2022-01-21 02h--2022-12-23 05h & 6,523 & 2022-12-23 06h--2024-01-22 08h & 3,261 & 3,261 \\
+SJL & 3 & 2022-01-21 02h--2024-01-22 08h & 9,784 & 2024-01-22 09h--2024-12-07 12h & 3,262 & 3,262 \\
+SJL & 4 & 2022-01-21 02h--2024-12-07 12h & 13,046 & 2024-12-07 13h--2025-05-15 23h & 3,261 & 3,261 \\
+SJL & 5 & 2022-01-21 02h--2025-05-15 23h & 16,307 & 2025-05-16 00h--2025-12-28 23h & 3,262 & 3,262 \\
+\midrule
+SMP & 1 & 2022-01-14 19h--2022-07-27 23h & 3,599 & 2022-07-28 00h--2023-02-28 21h & 3,600 & 3,600 \\
+SMP & 2 & 2022-01-14 19h--2023-02-28 21h & 7,199 & 2023-02-28 22h--2024-01-09 17h & 3,600 & 3,600 \\
+SMP & 3 & 2022-01-14 19h--2024-01-09 17h & 10,799 & 2024-01-09 18h--2024-11-10 15h & 3,599 & 3,599 \\
+SMP & 4 & 2022-01-14 19h--2024-11-10 15h & 14,398 & 2024-11-10 16h--2025-05-23 14h & 3,600 & 3,600 \\
+SMP & 5 & 2022-01-14 19h--2025-05-23 14h & 17,998 & 2025-05-23 15h--2025-12-28 23h & 3,600 & 3,600 \\
+\midrule
+STA & 1 & 2022-01-29 12h--2023-01-04 13h & 3,880 & 2023-01-04 14h--2023-08-25 14h & 3,881 & 3,881 \\
+STA & 2 & 2022-01-29 12h--2023-08-25 14h & 7,761 & 2023-08-25 15h--2024-03-20 04h & 3,881 & 3,881 \\
+STA & 3 & 2022-01-29 12h--2024-03-20 04h & 11,642 & 2024-03-20 05h--2024-10-12 12h & 3,881 & 3,881 \\
+STA & 4 & 2022-01-29 12h--2024-10-12 12h & 15,523 & 2024-10-12 13h--2025-04-16 22h & 3,881 & 3,881 \\
+STA & 5 & 2022-01-29 12h--2025-04-16 22h & 19,404 & 2025-04-16 23h--2025-12-28 23h & 3,881 & 3,881 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\begin{table}[htbp]
+\centering
+\caption{RMSE of each naive reference by station and horizon ($\mu$g\,m$^{-3}$), computed from concatenated out-of-sample predictions on the same forecast origins as the fitted models.}\label{tab:sup-naive}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Reference & SBJ & SJL & SMP & STA \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{$h=1$\,h}} \\
+Persistence & 6.90 & 5.76 & 5.46 & 6.17 \\
+Seasonal naive & 14.47 & 14.00 & 11.95 & 12.55 \\
+Month-and-hour climatology & 16.98 & 16.63 & 12.29 & 17.35 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{$h=6$\,h}} \\
+Persistence & 15.36 & 16.21 & 13.01 & 14.67 \\
+Seasonal naive & 14.56 & 13.92 & 11.92 & 12.64 \\
+Month-and-hour climatology & 17.06 & 16.57 & 12.26 & 17.37 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{$h=24$\,h}} \\
+Persistence & 14.61 & 13.88 & 11.84 & 12.60 \\
+Seasonal naive & 14.61 & 13.88 & 11.84 & 12.60 \\
+Month-and-hour climatology & 17.13 & 16.52 & 12.41 & 17.35 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{$h=72$\,h}} \\
+Persistence & 17.14 & 15.77 & 12.97 & 14.27 \\
+Seasonal naive & 17.14 & 15.77 & 12.97 & 14.27 \\
+Month-and-hour climatology & 16.91 & 16.22 & 12.59 & 17.99 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\clearpage
+
+\section*{Performance by station and horizon}
+
+\begin{table}[htbp]
+\centering
+\caption{RMSE ($\mu$g\,m$^{-3}$) by monitoring station and forecast horizon, computed from concatenated out-of-sample predictions. A dash marks the recurrent architectures at $h=6$\,h, which were not evaluated at that horizon.}\label{tab:sup-station-rmse}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & $h=1$ & $h=6$ & $h=24$ & $h=72$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SBJ}} \\
+Persistence & 6.90 & 15.36 & 14.61 & 17.14 \\
+ARIMA & 6.55 & 12.06 & 12.98 & 15.23 \\
+MLR & 6.53 & 12.00 & 12.68 & 13.73 \\
+Random Forest & 6.85 & 13.01 & 13.91 & 15.40 \\
+XGBoost & 7.32 & 13.09 & 14.06 & 15.11 \\
+LSTM & 6.81 & 12.67 & 14.19 & 15.65 \\
+GRU & 6.77 & 12.62 & 13.67 & 14.93 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SJL}} \\
+Persistence & 5.76 & 16.21 & 13.88 & 15.77 \\
+ARIMA & 5.15 & 11.75 & 12.46 & 14.39 \\
+MLR & 5.17 & 11.77 & 12.09 & 12.58 \\
+Random Forest & 5.15 & 11.51 & 11.93 & 13.29 \\
+XGBoost & 5.22 & 13.27 & 12.01 & 13.21 \\
+LSTM & 5.19 & 11.44 & 12.43 & 13.90 \\
+GRU & 5.09 & 12.13 & 12.23 & 13.71 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SMP}} \\
+Persistence & 5.46 & 13.01 & 11.84 & 12.97 \\
+ARIMA & 5.08 & 9.66 & 10.19 & 11.33 \\
+MLR & 5.07 & 9.54 & 9.97 & 10.75 \\
+Random Forest & 5.25 & 9.64 & 10.10 & 11.02 \\
+XGBoost & 5.42 & 10.07 & 10.78 & 11.13 \\
+LSTM & 5.18 & 9.56 & 10.37 & 11.33 \\
+GRU & 5.10 & 9.50 & 10.33 & 11.85 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{STA}} \\
+Persistence & 6.17 & 14.67 & 12.60 & 14.27 \\
+ARIMA & 5.70 & 10.79 & 11.46 & 13.99 \\
+MLR & 5.70 & 10.78 & 11.63 & 12.70 \\
+Random Forest & 5.57 & 10.74 & 11.28 & 13.13 \\
+XGBoost & 5.66 & 11.67 & 12.06 & 14.24 \\
+LSTM & 5.53 & 10.99 & 12.64 & 13.66 \\
+GRU & 5.51 & 11.31 & 12.95 & 15.38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{MAE ($\mu$g\,m$^{-3}$) by monitoring station and forecast horizon, computed from concatenated out-of-sample predictions. A dash marks the recurrent architectures at $h=6$\,h, which were not evaluated at that horizon.}\label{tab:sup-station-mae}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & $h=1$ & $h=6$ & $h=24$ & $h=72$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SBJ}} \\
+Persistence & 3.90 & 9.58 & 9.01 & 10.58 \\
+ARIMA & 3.75 & 7.75 & 8.51 & 10.15 \\
+MLR & 3.71 & 7.50 & 7.90 & 8.45 \\
+Random Forest & 3.75 & 8.06 & 8.53 & 9.49 \\
+XGBoost & 3.83 & 8.11 & 8.68 & 9.29 \\
+LSTM & 3.80 & 7.98 & 8.91 & 9.63 \\
+GRU & 3.83 & 7.63 & 8.47 & 9.51 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SJL}} \\
+Persistence & 3.91 & 11.86 & 9.17 & 10.70 \\
+ARIMA & 3.45 & 8.50 & 9.09 & 11.37 \\
+MLR & 3.51 & 8.47 & 8.61 & 9.03 \\
+Random Forest & 3.46 & 8.18 & 8.38 & 9.48 \\
+XGBoost & 3.53 & 9.54 & 8.41 & 9.39 \\
+LSTM & 3.54 & 8.07 & 9.16 & 10.09 \\
+GRU & 3.44 & 8.53 & 8.88 & 10.12 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SMP}} \\
+Persistence & 3.23 & 8.54 & 7.62 & 8.62 \\
+ARIMA & 3.06 & 6.53 & 6.98 & 8.11 \\
+MLR & 3.07 & 6.40 & 6.72 & 7.42 \\
+Random Forest & 3.06 & 6.55 & 6.85 & 7.75 \\
+XGBoost & 3.13 & 6.91 & 7.48 & 7.85 \\
+LSTM & 3.15 & 6.57 & 7.13 & 7.92 \\
+GRU & 3.07 & 6.46 & 7.07 & 8.68 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{STA}} \\
+Persistence & 3.70 & 10.16 & 8.06 & 9.29 \\
+ARIMA & 3.40 & 7.39 & 7.92 & 10.08 \\
+MLR & 3.46 & 7.38 & 7.93 & 8.67 \\
+Random Forest & 3.31 & 7.22 & 7.40 & 8.71 \\
+XGBoost & 3.38 & 7.92 & 8.05 & 9.40 \\
+LSTM & 3.30 & 7.73 & 8.92 & 9.97 \\
+GRU & 3.29 & 8.04 & 9.37 & 11.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{$R^2$ by monitoring station and forecast horizon, computed from concatenated out-of-sample predictions. A dash marks the recurrent architectures at $h=6$\,h, which were not evaluated at that horizon.}\label{tab:sup-station-r2}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & $h=1$ & $h=6$ & $h=24$ & $h=72$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SBJ}} \\
+Persistence & 0.823 & 0.131 & 0.214 & -0.087 \\
+ARIMA & 0.841 & 0.464 & 0.379 & 0.142 \\
+MLR & 0.842 & 0.469 & 0.408 & 0.303 \\
+Random Forest & 0.826 & 0.377 & 0.287 & 0.123 \\
+XGBoost & 0.801 & 0.369 & 0.272 & 0.156 \\
+LSTM & 0.828 & 0.409 & 0.258 & 0.094 \\
+GRU & 0.830 & 0.413 & 0.311 & 0.176 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SJL}} \\
+Persistence & 0.872 & -0.031 & 0.249 & 0.002 \\
+ARIMA & 0.897 & 0.458 & 0.394 & 0.169 \\
+MLR & 0.897 & 0.457 & 0.430 & 0.365 \\
+Random Forest & 0.898 & 0.480 & 0.445 & 0.291 \\
+XGBoost & 0.895 & 0.310 & 0.437 & 0.299 \\
+LSTM & 0.896 & 0.487 & 0.397 & 0.225 \\
+GRU & 0.900 & 0.423 & 0.417 & 0.246 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{SMP}} \\
+Persistence & 0.804 & -0.114 & 0.094 & -0.086 \\
+ARIMA & 0.830 & 0.386 & 0.329 & 0.172 \\
+MLR & 0.831 & 0.401 & 0.357 & 0.254 \\
+Random Forest & 0.819 & 0.389 & 0.340 & 0.216 \\
+XGBoost & 0.807 & 0.333 & 0.249 & 0.200 \\
+LSTM & 0.824 & 0.398 & 0.304 & 0.172 \\
+GRU & 0.829 & 0.407 & 0.310 & 0.094 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{STA}} \\
+Persistence & 0.852 & 0.169 & 0.381 & 0.221 \\
+ARIMA & 0.874 & 0.550 & 0.488 & 0.251 \\
+MLR & 0.874 & 0.551 & 0.473 & 0.382 \\
+Random Forest & 0.880 & 0.555 & 0.504 & 0.341 \\
+XGBoost & 0.876 & 0.474 & 0.433 & 0.224 \\
+LSTM & 0.882 & 0.534 & 0.377 & 0.286 \\
+GRU & 0.882 & 0.506 & 0.346 & 0.095 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\clearpage
+
+\section*{Hyperparameter selection}
+
+\begin{table}[htbp]
+\centering
+\caption{Hyperparameter configurations selected by the nested temporal search, by model and horizon. Each model--horizon combination comprises 20 station--fold cells (four stations $\times$ five folds); the last two columns give how many of them selected each configuration. Selection was performed independently in every cell on a terminal chronological segment of that cell's training block.}\label{tab:sup-configs}
+\small
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+Model & Horizon & Configuration & Cells & Share (\%) \\
+\midrule
+GRU & 1\,h & learning rate: 0.001, hidden units: 64 & 12 & 60.0 \\
+ &  & learning rate: 0.0003, hidden units: 64 & 4 & 20.0 \\
+ &  & learning rate: 0.001, hidden units: 32 & 4 & 20.0 \\
+GRU & 6\,h & learning rate: 0.001, hidden units: 64 & 7 & 35.0 \\
+ &  & learning rate: 0.0003, hidden units: 64 & 5 & 25.0 \\
+ &  & learning rate: 0.001, hidden units: 32 & 5 & 25.0 \\
+ &  & learning rate: 0.0003, hidden units: 32 & 3 & 15.0 \\
+GRU & 24\,h & learning rate: 0.0003, hidden units: 64 & 11 & 55.0 \\
+ &  & learning rate: 0.0003, hidden units: 32 & 4 & 20.0 \\
+ &  & learning rate: 0.001, hidden units: 32 & 3 & 15.0 \\
+ &  & learning rate: 0.001, hidden units: 64 & 2 & 10.0 \\
+GRU & 72\,h & learning rate: 0.0003, hidden units: 64 & 7 & 35.0 \\
+ &  & learning rate: 0.0003, hidden units: 32 & 6 & 30.0 \\
+ &  & learning rate: 0.001, hidden units: 32 & 4 & 20.0 \\
+ &  & learning rate: 0.001, hidden units: 64 & 3 & 15.0 \\
+\midrule
+LSTM & 1\,h & learning rate: 0.001, hidden units: 64 & 10 & 50.0 \\
+ &  & learning rate: 0.001, hidden units: 32 & 4 & 20.0 \\
+ &  & learning rate: 0.0003, hidden units: 32 & 3 & 15.0 \\
+ &  & learning rate: 0.0003, hidden units: 64 & 3 & 15.0 \\
+LSTM & 6\,h & learning rate: 0.001, hidden units: 64 & 11 & 55.0 \\
+ &  & learning rate: 0.001, hidden units: 32 & 5 & 25.0 \\
+ &  & learning rate: 0.0003, hidden units: 32 & 3 & 15.0 \\
+ &  & learning rate: 0.0003, hidden units: 64 & 1 & 5.0 \\
+LSTM & 24\,h & learning rate: 0.0003, hidden units: 32 & 8 & 40.0 \\
+ &  & learning rate: 0.0003, hidden units: 64 & 5 & 25.0 \\
+ &  & learning rate: 0.001, hidden units: 64 & 4 & 20.0 \\
+ &  & learning rate: 0.001, hidden units: 32 & 3 & 15.0 \\
+LSTM & 72\,h & learning rate: 0.0003, hidden units: 64 & 8 & 40.0 \\
+ &  & learning rate: 0.0003, hidden units: 32 & 6 & 30.0 \\
+ &  & learning rate: 0.001, hidden units: 32 & 4 & 20.0 \\
+ &  & learning rate: 0.001, hidden units: 64 & 2 & 10.0 \\
+\midrule
+RF & 1\,h & rf\_arboles: 200, rf\_hoja\_min: 10 & 14 & 70.0 \\
+ &  & rf\_arboles: 60, rf\_hoja\_min: 10 & 4 & 20.0 \\
+ &  & rf\_arboles: 200, rf\_hoja\_min: 2 & 2 & 10.0 \\
+RF & 6\,h & rf\_arboles: 200, rf\_hoja\_min: 10 & 15 & 75.0 \\
+ &  & rf\_arboles: 60, rf\_hoja\_min: 10 & 4 & 20.0 \\
+ &  & rf\_arboles: 200, rf\_hoja\_min: 2 & 1 & 5.0 \\
+RF & 24\,h & rf\_arboles: 200, rf\_hoja\_min: 10 & 14 & 70.0 \\
+ &  & rf\_arboles: 60, rf\_hoja\_min: 10 & 3 & 15.0 \\
+ &  & rf\_arboles: 200, rf\_hoja\_min: 2 & 2 & 10.0 \\
+ &  & rf\_arboles: 60, rf\_hoja\_min: 2 & 1 & 5.0 \\
+RF & 72\,h & rf\_arboles: 200, rf\_hoja\_min: 10 & 10 & 50.0 \\
+ &  & rf\_arboles: 60, rf\_hoja\_min: 10 & 6 & 30.0 \\
+ &  & rf\_arboles: 60, rf\_hoja\_min: 2 & 3 & 15.0 \\
+ &  & rf\_arboles: 200, rf\_hoja\_min: 2 & 1 & 5.0 \\
+\midrule
+XGBoost & 1\,h & xgb\_iter: 300, xgb\_lr: 0.05, xgb\_prof: 4 & 12 & 60.0 \\
+ &  & xgb\_iter: 800, xgb\_lr: 0.02, xgb\_prof: 4 & 5 & 25.0 \\
+ &  & xgb\_iter: 300, xgb\_lr: 0.05, xgb\_prof: 6 & 2 & 10.0 \\
+ &  & xgb\_iter: 800, xgb\_lr: 0.02, xgb\_prof: 6 & 1 & 5.0 \\
+XGBoost & 6\,h & xgb\_iter: 300, xgb\_lr: 0.05, xgb\_prof: 4 & 7 & 35.0 \\
+ &  & xgb\_iter: 800, xgb\_lr: 0.02, xgb\_prof: 4 & 6 & 30.0 \\
+ &  & xgb\_iter: 300, xgb\_lr: 0.05, xgb\_prof: 6 & 4 & 20.0 \\
+ &  & xgb\_iter: 800, xgb\_lr: 0.02, xgb\_prof: 6 & 3 & 15.0 \\
+XGBoost & 24\,h & xgb\_iter: 300, xgb\_lr: 0.05, xgb\_prof: 4 & 8 & 40.0 \\
+ &  & xgb\_iter: 800, xgb\_lr: 0.02, xgb\_prof: 4 & 7 & 35.0 \\
+ &  & xgb\_iter: 300, xgb\_lr: 0.05, xgb\_prof: 6 & 3 & 15.0 \\
+ &  & xgb\_iter: 800, xgb\_lr: 0.02, xgb\_prof: 6 & 2 & 10.0 \\
+XGBoost & 72\,h & xgb\_iter: 300, xgb\_lr: 0.05, xgb\_prof: 4 & 10 & 50.0 \\
+ &  & xgb\_iter: 800, xgb\_lr: 0.02, xgb\_prof: 4 & 5 & 25.0 \\
+ &  & xgb\_iter: 300, xgb\_lr: 0.05, xgb\_prof: 6 & 4 & 20.0 \\
+ &  & xgb\_iter: 800, xgb\_lr: 0.02, xgb\_prof: 6 & 1 & 5.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{table*}[htbp]
+\centering
+\caption{Pooled performance under the fixed configuration and under the configuration selected by the nested temporal search, by model and horizon, over the 20 station--fold cells of each combination ($n=71{,}977$ forecast origins). A negative $\Delta$ means the search reduced RMSE. The search improved RMSE in 11 of the 16 combinations, by a median of 1.3\,\%, and made it worse in the remaining five by at most 1.3\,\%.}\label{tab:sup-tuning}
+\small
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Model & Horizon & RMSE fixed & RMSE tuned & $\Delta$ & $\Delta$ (\%) & MAE fixed & MAE tuned & $R^2$ fixed & $R^2$ tuned \\
+\midrule
+GRU & 1\,h & 5.754 & 5.672 & -0.082 & -1.43 & 3.426 & 3.406 & 0.865 & 0.868 \\
+ & 6\,h & 11.307 & 11.437 & 0.130 & 1.15 & 7.545 & 7.649 & 0.476 & 0.464 \\
+ & 24\,h & 12.635 & 12.379 & -0.256 & -2.03 & 8.532 & 8.453 & 0.346 & 0.372 \\
+ & 72\,h & 14.014 & 14.071 & 0.057 & 0.41 & 9.727 & 9.886 & 0.191 & 0.185 \\
+\midrule
+LSTM & 1\,h & 5.755 & 5.730 & -0.025 & -0.43 & 3.474 & 3.443 & 0.864 & 0.866 \\
+ & 6\,h & 11.353 & 11.215 & -0.138 & -1.22 & 7.643 & 7.580 & 0.472 & 0.485 \\
+ & 24\,h & 12.468 & 12.495 & 0.027 & 0.22 & 8.475 & 8.524 & 0.363 & 0.360 \\
+ & 72\,h & 13.908 & 13.723 & -0.185 & -1.33 & 9.531 & 9.399 & 0.203 & 0.224 \\
+\midrule
+Random Forest & 1\,h & 5.922 & 5.759 & -0.163 & -2.75 & 3.498 & 3.391 & 0.857 & 0.864 \\
+ & 6\,h & 11.664 & 11.281 & -0.383 & -3.28 & 7.801 & 7.482 & 0.442 & 0.478 \\
+ & 24\,h & 12.059 & 11.882 & -0.177 & -1.47 & 7.956 & 7.770 & 0.404 & 0.421 \\
+ & 72\,h & 13.467 & 13.304 & -0.163 & -1.21 & 9.054 & 8.843 & 0.253 & 0.271 \\
+\midrule
+XGBoost & 1\,h & 6.167 & 5.980 & -0.187 & -3.03 & 3.551 & 3.465 & 0.844 & 0.854 \\
+ & 6\,h & 11.909 & 12.061 & 0.152 & 1.28 & 8.037 & 8.082 & 0.419 & 0.404 \\
+ & 24\,h & 12.481 & 12.291 & -0.190 & -1.52 & 8.310 & 8.148 & 0.362 & 0.381 \\
+ & 72\,h & 13.515 & 13.532 & 0.017 & 0.13 & 9.082 & 8.981 & 0.248 & 0.246 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\clearpage
+
+\section*{Scaled error and formal comparison}
+
+\begin{table}[htbp]
+\centering
+\caption{Mean absolute scaled error (MASE) against the seasonal naive forecast. The scaling constant is the in-sample mean absolute error of the one-step seasonal naive forecast ($m=24$\,h) computed within the training block of each fold, which ranged from 7.35--13.60~$\mu$g\,m$^{-3}$ across stations and folds. Because the denominator does not depend on the horizon, the values are comparable across horizons; a value below one indicates an error smaller than that of the one-step seasonal naive forecast within the training sample.}\label{tab:sup-mase}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & $h=1$\,h & $h=6$\,h & $h=24$\,h & $h=72$\,h \\
+\midrule
+Persistence & 0.391 & 1.054 & 0.900 & 1.043 \\
+Seasonal naive & 0.901 & 0.902 & 0.900 & 1.043 \\
+Month-and-hour climatology & 1.157 & 1.158 & 1.161 & 1.169 \\
+ARIMA & 0.364 & 0.794 & 0.854 & 1.032 \\
+MLR & 0.365 & 0.780 & 0.816 & 0.884 \\
+Random Forest & 0.361 & 0.792 & 0.827 & 0.938 \\
+XGBoost & 0.369 & 0.844 & 0.866 & 0.950 \\
+LSTM & 0.366 & 0.797 & 0.893 & 0.985 \\
+GRU & 0.363 & 0.798 & 0.885 & 1.030 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{table}[htbp]
+\centering
+\caption{Diebold--Mariano outcomes across the four monitoring stations, summarised as (first model better)/(no difference)/(second model better). The long-run variance is a Newey--West style sum truncated at $h-1$ lags, with the Harvey--Leybourne--Newbold small-sample correction; the false discovery rate across all tests is controlled at 5\,\% by the Benjamini--Hochberg procedure. A dash marks a comparison not available at that horizon. The complete test-by-test results are provided in the code and data repository.}\label{tab:sup-dm}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Comparison & $h=1$\,h & $h=6$\,h & $h=24$\,h & $h=72$\,h \\
+\midrule
+ARIMA vs GRU & 1/1/2 & 2/2/0 & 1/3/0 & 2/2/0 \\
+ARIMA vs LSTM & 1/2/1 & 1/3/0 & 3/1/0 & 0/4/0 \\
+ARIMA vs MLR & 0/4/0 & 0/4/0 & 0/4/0 & 0/0/4 \\
+ARIMA vs Month-and-hour climatology & 4/0/0 & 4/0/0 & 4/0/0 & 3/1/0 \\
+ARIMA vs Random Forest & 1/2/1 & 1/3/0 & 1/2/1 & 0/2/2 \\
+ARIMA vs Seasonal naive & 4/0/0 & 4/0/0 & 4/0/0 & 3/1/0 \\
+ARIMA vs XGBoost & 2/2/0 & 4/0/0 & 3/0/1 & 0/3/1 \\
+\midrule
+GRU vs Month-and-hour climatology & 4/0/0 & 4/0/0 & 4/0/0 & 4/0/0 \\
+GRU vs Seasonal naive & 4/0/0 & 4/0/0 & 2/2/0 & 3/1/0 \\
+\midrule
+LSTM vs GRU & 0/1/3 & 2/2/0 & 1/1/2 & 2/1/1 \\
+LSTM vs Month-and-hour climatology & 4/0/0 & 4/0/0 & 4/0/0 & 4/0/0 \\
+LSTM vs Seasonal naive & 4/0/0 & 4/0/0 & 2/2/0 & 3/1/0 \\
+\midrule
+MLR vs GRU & 1/1/2 & 3/1/0 & 3/1/0 & 4/0/0 \\
+MLR vs LSTM & 1/2/1 & 1/2/1 & 4/0/0 & 4/0/0 \\
+MLR vs Month-and-hour climatology & 4/0/0 & 4/0/0 & 4/0/0 & 4/0/0 \\
+MLR vs Random Forest & 1/2/1 & 1/2/1 & 1/3/0 & 1/3/0 \\
+MLR vs Seasonal naive & 4/0/0 & 4/0/0 & 4/0/0 & 4/0/0 \\
+MLR vs XGBoost & 2/2/0 & 4/0/0 & 2/2/0 & 2/2/0 \\
+\midrule
+Persistence vs ARIMA & 0/0/4 & 0/0/4 & 0/0/4 & 0/1/3 \\
+Persistence vs GRU & 0/1/3 & 0/0/4 & 0/2/2 & 0/1/3 \\
+Persistence vs LSTM & 0/1/3 & 0/0/4 & 0/2/2 & 0/1/3 \\
+Persistence vs MLR & 0/0/4 & 0/0/4 & 0/0/4 & 0/0/4 \\
+Persistence vs Month-and-hour climatology & 4/0/0 & 2/1/1 & 3/1/0 & 1/3/0 \\
+Persistence vs Random Forest & 0/2/2 & 0/0/4 & 0/1/3 & 0/0/4 \\
+Persistence vs Seasonal naive & 4/0/0 & 0/1/3 & 0/4/0 & 0/4/0 \\
+Persistence vs XGBoost & 1/1/2 & 0/0/4 & 0/2/2 & 0/1/3 \\
+\midrule
+Random Forest vs GRU & 0/2/2 & 2/1/1 & 1/3/0 & 2/2/0 \\
+Random Forest vs LSTM & 0/4/0 & 1/2/1 & 3/1/0 & 1/3/0 \\
+Random Forest vs Month-and-hour climatology & 4/0/0 & 4/0/0 & 4/0/0 & 3/1/0 \\
+Random Forest vs Seasonal naive & 4/0/0 & 4/0/0 & 3/1/0 & 4/0/0 \\
+Random Forest vs XGBoost & 4/0/0 & 3/1/0 & 2/2/0 & 1/3/0 \\
+\midrule
+Seasonal naive vs Month-and-hour climatology & 4/0/0 & 3/1/0 & 3/1/0 & 1/3/0 \\
+\midrule
+XGBoost vs GRU & 0/0/4 & 0/1/3 & 1/1/2 & 1/3/0 \\
+XGBoost vs LSTM & 0/1/3 & 0/0/4 & 2/1/1 & 0/4/0 \\
+XGBoost vs Month-and-hour climatology & 4/0/0 & 4/0/0 & 4/0/0 & 4/0/0 \\
+XGBoost vs Seasonal naive & 4/0/0 & 3/1/0 & 2/2/0 & 3/1/0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\clearpage
+
+\section*{Aggregation of performance metrics}
+
+\begin{table*}[htbp]
+\centering
+\caption{Performance under three aggregation conventions. Pooled values are computed from all concatenated out-of-sample predictions; station-averaged $R^2$ is the unweighted mean of the four station-level values; fold-averaged values are weighted means of fold-specific metrics, weighted by the number of evaluated origins. The manuscript reports the pooled values throughout.}\label{tab:sup-aggregation}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Model & Horizon & RMSE pooled & RMSE fold-avg. & $R^2$ pooled & $R^2$ station-avg. & $R^2$ fold-avg. \\
+\midrule
+ARIMA & 1\,h & 5.666 & 5.471 & 0.869 & 0.861 & 0.814 \\
+ & 6\,h & 11.089 & 10.719 & 0.496 & 0.465 & 0.302 \\
+ & 24\,h & 11.802 & 11.408 & 0.429 & 0.398 & 0.203 \\
+ & 72\,h & 13.807 & 13.395 & 0.215 & 0.183 & -0.123 \\
+\midrule
+GRU & 1\,h & 5.672 & 5.521 & 0.868 & 0.860 & 0.809 \\
+ & 6\,h & 11.437 & 10.871 & 0.464 & 0.437 & 0.274 \\
+ & 24\,h & 12.379 & 12.144 & 0.372 & 0.346 & 0.071 \\
+ & 72\,h & 14.071 & 13.468 & 0.185 & 0.153 & -0.194 \\
+\midrule
+LSTM & 1\,h & 5.730 & 5.528 & 0.866 & 0.857 & 0.810 \\
+ & 6\,h & 11.215 & 10.960 & 0.485 & 0.457 & 0.258 \\
+ & 24\,h & 12.495 & 12.018 & 0.360 & 0.334 & 0.091 \\
+ & 72\,h & 13.723 & 13.325 & 0.224 & 0.194 & -0.136 \\
+\midrule
+MLR & 1\,h & 5.662 & 5.468 & 0.869 & 0.861 & 0.814 \\
+ & 6\,h & 11.046 & 10.665 & 0.500 & 0.470 & 0.304 \\
+ & 24\,h & 11.630 & 11.206 & 0.446 & 0.417 & 0.221 \\
+ & 72\,h & 12.493 & 11.997 & 0.357 & 0.326 & 0.133 \\
+\midrule
+Month-and-hour climatology & 1\,h & 15.959 & 15.338 & -0.042 & -0.074 & -0.544 \\
+ & 6\,h & 15.969 & 15.356 & -0.045 & -0.076 & -0.542 \\
+ & 24\,h & 16.001 & 15.399 & -0.049 & -0.079 & -0.559 \\
+ & 72\,h & 16.097 & 15.458 & -0.067 & -0.094 & -0.559 \\
+\midrule
+Persistence & 1\,h & 6.108 & 5.909 & 0.847 & 0.838 & 0.783 \\
+ & 6\,h & 14.826 & 14.340 & 0.099 & 0.039 & -0.246 \\
+ & 24\,h & 13.254 & 12.778 & 0.280 & 0.234 & 0.006 \\
+ & 72\,h & 15.095 & 14.458 & 0.062 & 0.013 & -0.245 \\
+\midrule
+Random Forest & 1\,h & 5.759 & 5.675 & 0.864 & 0.856 & 0.800 \\
+ & 6\,h & 11.281 & 11.310 & 0.478 & 0.450 & 0.183 \\
+ & 24\,h & 11.882 & 11.533 & 0.421 & 0.394 & 0.198 \\
+ & 72\,h & 13.304 & 12.845 & 0.271 & 0.243 & 0.022 \\
+\midrule
+Seasonal naive & 1\,h & 13.254 & 12.774 & 0.281 & 0.229 & 0.004 \\
+ & 6\,h & 13.276 & 12.810 & 0.278 & 0.227 & 0.000 \\
+ & 24\,h & 13.254 & 12.778 & 0.280 & 0.234 & 0.006 \\
+ & 72\,h & 15.095 & 14.458 & 0.062 & 0.013 & -0.245 \\
+\midrule
+XGBoost & 1\,h & 5.980 & 5.829 & 0.854 & 0.845 & 0.792 \\
+ & 6\,h & 12.061 & 11.537 & 0.404 & 0.371 & 0.159 \\
+ & 24\,h & 12.291 & 11.946 & 0.381 & 0.348 & 0.143 \\
+ & 72\,h & 13.532 & 12.907 & 0.246 & 0.220 & 0.010 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\clearpage
+
+\section*{Improvement over the naive references}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig3_improvement}
+\caption{Reduction in RMSE relative to the strongest naive rule at each
+horizon, under expanding-origin validation. Larger values indicate a greater
+advantage over the best available rule that fits no parameters. This figure
+presents the same quantities as Table~3 of the main text in graphical
+form.}\label{fig:sup-improvement}
+\end{figure}
+
+\end{document}

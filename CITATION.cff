@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code or these data, please cite the article."
+title: "Temporal Predictability of PM2.5 Concentrations at Multiple Forecast Horizons: An Application to Metropolitan Lima - code and data"
+type: software
+authors:
+  - family-names: "Flores"
+    given-names: "Felix"
+  - family-names: "Perez Meza"
+    given-names: "Fiorella Vanessa"
+  - family-names: "Tocto-Cano"
+    given-names: "Esteban"
+    orcid: "https://orcid.org/0000-0003-4729-4192"
+  - family-names: "Canas Rodrigues"
+    given-names: "Paulo"
+  - family-names: "Lopez-Gonzales"
+    given-names: "Javier Linkolk"
+license: MIT
+repository-code: "https://github.com/etocto/pm25-lima-temporal-predictability"
+keywords:
+  - PM2.5
+  - time series forecasting
+  - walk-forward validation
+  - air quality
+  - Lima

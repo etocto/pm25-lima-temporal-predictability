@@ -1,0 +1,67 @@
+=== FASE 1B — estructura temporal, episodios y escala ===
+
+B1   amplitud del ciclo diurno (máx - mín de la media horaria):
+       SBJ  10.19 µg/m3   máximo a las 09:00, mínimo a las 16:00
+       STA  20.02 µg/m3   máximo a las 09:00, mínimo a las 17:00
+       SMP  12.43 µg/m3   máximo a las 09:00, mínimo a las 17:00
+       SJL  20.23 µg/m3   máximo a las 09:00, mínimo a las 17:00
+
+B2   ACF: primer mínimo y valor en los rezagos que discute el §4.1
+       SBJ  mínimo en lag  18 h (+0.457)   lag6 +0.535   lag12 +0.485   lag24 +0.566
+       STA  mínimo en lag  12 h (+0.536)   lag6 +0.600   lag12 +0.536   lag24 +0.697
+       SMP  mínimo en lag  18 h (+0.367)   lag6 +0.441   lag12 +0.382   lag24 +0.530
+       SJL  mínimo en lag  12 h (+0.429)   lag6 +0.514   lag12 +0.429   lag24 +0.632
+
+B3   periodograma de Lomb-Scargle: tres picos dominantes
+       SBJ  12 h (0.021)   24 h (0.009)   628.5 h (0.004)
+       STA  24 h (0.053)   12 h (0.024)   605 h (0.003)
+       SMP  24 h (0.039)   12 h (0.034)   109.5 h (0.004)
+       SJL  24 h (0.068)   12 h (0.036)   255 h (0.004)
+       potencia en 12 h frente a 24 h (prueba del §4.1):
+       SBJ  P12 0.0208   P24 0.0090   -> ATENCIÓN: la semidiurna de 12 h supera a la de 24 h
+       STA  P12 0.0243   P24 0.0528   -> la componente de 24 h domina
+       SMP  P12 0.0339   P24 0.0394   -> la componente de 24 h domina
+       SJL  P12 0.0364   P24 0.0680   -> la componente de 24 h domina
+       hiperparámetros: se usan las configuraciones de la búsqueda
+         GRU      80 celdas ajustadas
+         LSTM     80 celdas ajustadas
+         RF       80 celdas ajustadas
+         XGBoost  80 celdas ajustadas
+
+B4   CSI del mejor modelo en cada horizonte y umbral
+       h=1   P90 of observations (44.4)       GRU                      CSI 0.672  POD 0.778  FAR 0.170  (eventos 7198)
+       h=1   P95 of observations (55.3)       GRU                      CSI 0.615  POD 0.725  FAR 0.198  (eventos 3599)
+       h=1   Peruvian 24-h ECA value (50)     GRU                      CSI 0.638  POD 0.744  FAR 0.182  (eventos 5022)
+       h=1   WHO 24-h AQG value (15)          Random Forest            CSI 0.909  POD 0.971  FAR 0.065  (eventos 55544)
+       h=6   P90 of observations (44.4)       MLR                      CSI 0.354  POD 0.462  FAR 0.398  (eventos 7198)
+       h=6   P95 of observations (55.3)       MLR                      CSI 0.291  POD 0.373  FAR 0.431  (eventos 3599)
+       h=6   Peruvian 24-h ECA value (50)     MLR                      CSI 0.324  POD 0.416  FAR 0.404  (eventos 5025)
+       h=6   WHO 24-h AQG value (15)          Random Forest            CSI 0.822  POD 0.962  FAR 0.150  (eventos 55570)
+       h=24  P90 of observations (44.4)       Seasonal naive           CSI 0.324  POD 0.490  FAR 0.512  (eventos 7199)
+       h=24  P95 of observations (55.1)       Seasonal naive           CSI 0.263  POD 0.418  FAR 0.585  (eventos 3604)
+       h=24  Peruvian 24-h ECA value (50)     MLR                      CSI 0.291  POD 0.376  FAR 0.439  (eventos 5002)
+       h=24  WHO 24-h AQG value (15)          Random Forest            CSI 0.818  POD 0.965  FAR 0.156  (eventos 55409)
+       h=72  P90 of observations (44.1)       MLR                      CSI 0.275  POD 0.373  FAR 0.489  (eventos 7198)
+       h=72  P95 of observations (54.7)       MLR                      CSI 0.204  POD 0.268  FAR 0.539  (eventos 3599)
+       h=72  Peruvian 24-h ECA value (50)     MLR                      CSI 0.239  POD 0.314  FAR 0.497  (eventos 4873)
+       h=72  WHO 24-h AQG value (15)          MLR                      CSI 0.794  POD 0.963  FAR 0.181  (eventos 55222)
+
+B7   el error de la persistencia, descompuesto en sigma y ACF
+       (si sigma es plana y la ACF no lo es, la no monotonía es la de la ACF)
+       SBJ  SD h1=16.41 h6=16.48 h24=16.47 h72=16.44   ACF h1=+0.912 h6=+0.563 h24=+0.605 h72=+0.455
+       SJL  SD h1=16.08 h6=15.97 h24=16.02 h72=15.79   ACF h1=+0.936 h6=+0.489 h24=+0.627 h72=+0.512
+       SMP  SD h1=12.34 h6=12.33 h24=12.44 h72=12.45   ACF h1=+0.902 h6=+0.445 h24=+0.545 h72=+0.454
+       STA  SD h1=16.06 h6=16.09 h24=16.02 h72=16.16   ACF h1=+0.926 h6=+0.583 h24=+0.691 h72=+0.608
+       control: la identidad reproduce el RMSE observado con un error máximo de 0.000 µg/m3
+
+B5   media de (observado - predicho) en la banda >=75 µg/m3; POSITIVO = el modelo SUBESTIMA
+       h=1   ARIMA +11.0  GRU +14.2  LSTM +14.8  MLR +11.0  Persist +6.7  Random  +14.2  XGBoost +17.1
+       h=6   ARIMA +39.4  GRU +38.0  LSTM +40.0  MLR +37.6  Persist +34.0  Random  +40.0  XGBoost +39.9
+       h=24  ARIMA +44.0  GRU +46.6  LSTM +47.4  MLR +41.3  Persist +31.3  Random  +47.2  XGBoost +47.6
+       h=72  ARIMA +56.5  GRU +52.8  LSTM +54.8  MLR +46.8  Persist +38.9  Random  +51.8  XGBoost +54.5
+
+B6   MLR sobre y frente a MLR sobre log1p(y), todo agrupado
+       h=1   RMSE   5.662 ->   49.039   MedAE  2.147 ->  3.027   max pred    8465.0   predicciones >2x el máximo observado: 58
+       h=6   RMSE  11.046 ->   12.400   MedAE  5.124 ->  4.845   max pred     415.5   predicciones >2x el máximo observado: 0
+       h=24  RMSE  11.630 ->   12.362   MedAE  5.303 ->  5.014   max pred     320.3   predicciones >2x el máximo observado: 0
+       h=72  RMSE  12.493 ->   12.717   MedAE  5.797 ->  5.432   max pred     212.9   predicciones >2x el máximo observado: 0

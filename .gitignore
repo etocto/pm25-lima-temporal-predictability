@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Predicciones descomprimidas: el repositorio incluye el archivo
+# outputs/predicciones.tar.gz. Al descomprimirlo se crea esta carpeta,
+# que no debe volver a subirse.
+outputs/predicciones/

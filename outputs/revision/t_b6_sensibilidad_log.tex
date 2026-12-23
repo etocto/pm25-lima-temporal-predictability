@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Sensitivity of Multiple Linear Regression to a logarithmic transformation of the response. Predictions are back-transformed before the metrics are computed.}\label{tab:t_b6_sensibilidad_log}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+horizonte & Model & RMSE & MAE & MedAE & P99\_abs\_err & Max\_pred & N\_pred\_gt\_2x\_obs\_max & R2 & Bias\_obs\_minus\_pred & n \\
+\midrule
+1 & MLR & 5.662000 & 3.438000 & 2.147000 & 20.850000 & 216.600000 & 0 & 0.868800 & -0.203000 & 71977 \\
+1 & MLR-log & 49.039000 & 5.896000 & 3.027000 & 43.420000 & 8465.000000 & 58 & -8.842900 & -1.202000 & 71977 \\
+6 & MLR & 11.046000 & 7.412000 & 5.124000 & 38.740000 & 119.400000 & 0 & 0.500000 & -0.860000 & 71977 \\
+6 & MLR-log & 12.400000 & 7.499000 & 4.845000 & 45.650000 & 415.500000 & 0 & 0.369900 & 0.418000 & 71977 \\
+24 & MLR & 11.630000 & 7.776000 & 5.303000 & 40.600000 & 105.500000 & 0 & 0.445600 & -0.984000 & 71977 \\
+24 & MLR-log & 12.362000 & 7.744000 & 5.014000 & 46.290000 & 320.300000 & 0 & 0.373700 & 0.560000 & 71977 \\
+72 & MLR & 12.493000 & 8.383000 & 5.797000 & 44.020000 & 90.400000 & 0 & 0.357200 & -0.874000 & 71977 \\
+72 & MLR-log & 12.717000 & 8.208000 & 5.432000 & 47.730000 & 212.900000 & 0 & 0.333900 & 0.839000 & 71977 \\
+\bottomrule
+\end{tabular}
+
+\end{table}

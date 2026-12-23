@@ -1,0 +1,36 @@
+=== FASE 1A — evidencia para la respuesta a los revisores ===
+
+S1/S2  rejilla horaria por estación: 35064
+       horas con las cuatro estaciones válidas: 22823 (65.1 %)
+       faltantes por estación: SBJ 11.0%, STA 5.1%, SMP 15.9%, SJL 22.7%
+       hueco más largo por estación: SBJ 1485 h, STA 200 h, SMP 2726 h, SJL 2859 h
+
+       hiperparámetros: se usan las configuraciones de la búsqueda
+         GRU      80 celdas ajustadas
+         LSTM     80 celdas ajustadas
+         RF       80 celdas ajustadas
+         XGBoost  80 celdas ajustadas
+       (sin xgboost, torch en este entorno; S3 y S4 no lo necesitan, se sigue adelante)
+       S3: 20 pliegues reconstruidos (4 estaciones x 5 pliegues)
+       contraste con las predicciones guardadas: todas coinciden
+       orígenes evaluados por estación (reconstruido vs. manuscrito):
+         SBJ   18265   coincide
+         SJL   16308   coincide
+         SMP   17999   coincide
+         STA   19405   coincide
+
+       S4: la climatología se lee de las predicciones guardadas (regla mes x hora del origen)
+       S4: referencia ingenua más fuerte en cada horizonte
+         h=1   Persistence              RMSE 6.108
+         h=6   Seasonal naive           RMSE 13.276
+         h=24  Seasonal naive           RMSE 13.254
+         h=72  Seasonal naive           RMSE 15.095
+         (en h=[24, 72] la ingenua estacional coincide con la persistencia por construcción)
+
+S5-S7  predicciones leídas: 2,591,172 filas, 9 modelos, esquema walk_forward
+       mayor discrepancia R2 agrupado vs. promedio por pliegue:
+         h=24  Climatologia   pooled -0.049  foldavg -0.559  dif +0.510
+         h=1   Climatologia   pooled -0.042  foldavg -0.544  dif +0.502
+         h=6   Climatologia   pooled -0.045  foldavg -0.542  dif +0.497
+       DM pareado: A better 291, no difference 156, B better 129
+       de 128 comparaciones que involucran a MLR, 35 sin diferencia significativa

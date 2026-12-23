@@ -1,0 +1,13 @@
+horizonte,Reference,RMSE,MAE,n,Best_at_horizon,RMSE_best
+1,Persistence,6.108,3.682,71977,Persistence,6.108
+1,Seasonal naive,13.254,8.455,71977,Persistence,6.108
+1,Hour-of-day climatology,15.959,11.138,71977,Persistence,6.108
+6,Seasonal naive,13.276,8.465,71977,Seasonal naive,13.276
+6,Persistence,14.826,9.995,71977,Seasonal naive,13.276
+6,Hour-of-day climatology,15.969,11.141,71977,Seasonal naive,13.276
+24,Seasonal naive,13.254,8.443,71977,Seasonal naive,13.254
+24,Persistence,13.254,8.443,71977,Seasonal naive,13.254
+24,Hour-of-day climatology,16.002,11.171,71977,Seasonal naive,13.254
+72,Seasonal naive,15.095,9.77,71977,Seasonal naive,15.095
+72,Persistence,15.095,9.77,71977,Seasonal naive,15.095
+72,Hour-of-day climatology,16.097,11.257,71977,Seasonal naive,15.095

@@ -1,0 +1,41 @@
+=== FASE 1C — búsqueda anidada de hiperparámetros ===
+
+C1   configuración más elegida por modelo y horizonte
+       GRU      h=1   {"rec_lr": 0.001, "rec_oculto": 64}  (12 de 20 celdas = 60.0%)
+       GRU      h=6   {"rec_lr": 0.001, "rec_oculto": 64}  (7 de 20 celdas = 35.0%)
+       GRU      h=24  {"rec_lr": 0.0003, "rec_oculto": 64}  (11 de 20 celdas = 55.0%)
+       GRU      h=72  {"rec_lr": 0.0003, "rec_oculto": 64}  (7 de 20 celdas = 35.0%)
+       LSTM     h=1   {"rec_lr": 0.001, "rec_oculto": 64}  (10 de 20 celdas = 50.0%)
+       LSTM     h=6   {"rec_lr": 0.001, "rec_oculto": 64}  (11 de 20 celdas = 55.0%)
+       LSTM     h=24  {"rec_lr": 0.0003, "rec_oculto": 32}  (8 de 20 celdas = 40.0%)
+       LSTM     h=72  {"rec_lr": 0.0003, "rec_oculto": 64}  (8 de 20 celdas = 40.0%)
+       RF       h=1   {"rf_arboles": 200, "rf_hoja_min": 10}  (14 de 20 celdas = 70.0%)
+       RF       h=6   {"rf_arboles": 200, "rf_hoja_min": 10}  (15 de 20 celdas = 75.0%)
+       RF       h=24  {"rf_arboles": 200, "rf_hoja_min": 10}  (14 de 20 celdas = 70.0%)
+       RF       h=72  {"rf_arboles": 200, "rf_hoja_min": 10}  (10 de 20 celdas = 50.0%)
+       XGBoost  h=1   {"xgb_iter": 300, "xgb_lr": 0.05, "xgb_prof": 4}  (12 de 20 celdas = 60.0%)
+       XGBoost  h=6   {"xgb_iter": 300, "xgb_lr": 0.05, "xgb_prof": 4}  (7 de 20 celdas = 35.0%)
+       XGBoost  h=24  {"xgb_iter": 300, "xgb_lr": 0.05, "xgb_prof": 4}  (8 de 20 celdas = 40.0%)
+       XGBoost  h=72  {"xgb_iter": 300, "xgb_lr": 0.05, "xgb_prof": 4}  (10 de 20 celdas = 50.0%)
+
+       10 de 16 combinaciones modelo-horizonte eligen la misma configuración en más de la mitad de las celdas
+
+C2   RMSE agrupado: configuración fija -> ajustada (negativo = la búsqueda mejora)
+       h=1   GRU        5.754 ->   5.672  (-0.082, -1.43 %)
+       h=1   LSTM       5.755 ->   5.730  (-0.025, -0.43 %)
+       h=1   RF         5.922 ->   5.759  (-0.163, -2.75 %)
+       h=1   XGBoost    6.167 ->   5.980  (-0.187, -3.03 %)
+       h=6   GRU       11.307 ->  11.437  (+0.130, +1.15 %)
+       h=6   LSTM      11.353 ->  11.215  (-0.138, -1.22 %)
+       h=6   RF        11.664 ->  11.281  (-0.383, -3.28 %)
+       h=6   XGBoost   11.909 ->  12.061  (+0.152, +1.28 %)
+       h=24  GRU       12.635 ->  12.379  (-0.256, -2.03 %)
+       h=24  LSTM      12.468 ->  12.495  (+0.027, +0.22 %)
+       h=24  RF        12.059 ->  11.882  (-0.177, -1.47 %)
+       h=24  XGBoost   12.481 ->  12.291  (-0.190, -1.52 %)
+       h=72  GRU       14.014 ->  14.071  (+0.057, +0.41 %)
+       h=72  LSTM      13.908 ->  13.723  (-0.185, -1.33 %)
+       h=72  RF        13.467 ->  13.304  (-0.163, -1.21 %)
+       h=72  XGBoost   13.515 ->  13.532  (+0.017, +0.13 %)
+
+       la búsqueda mejora en 11 de 16 combinaciones modelo-horizonte; cambio mediano -0.151 µg/m3 (-1.27 %)
